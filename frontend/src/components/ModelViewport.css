@@ -1,0 +1,10 @@
+.card {
+    width: 100%;
+    max-width: 480px;
+}
+
+.card-viewport {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+}
