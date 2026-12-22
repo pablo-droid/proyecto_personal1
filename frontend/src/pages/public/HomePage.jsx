@@ -1,7 +1,7 @@
-import { useEffect } from "react";
-import { useFetch } from "../../hooks/useFetch";
-import { GLBModel } from "../../components/GLBModel";
-import { ModelViewport } from "../../components/ModelViewport";
+import { useEffect } from 'react';
+import { useFetch } from '../../hooks/useFetch';
+import { GLBModel } from '../../components/GLBModel';
+import { ModelViewport } from '../../components/ModelViewport';
 
 export const HomePage = () => {
     const {data, isLoading, error, fetchData} = useFetch();
@@ -21,7 +21,7 @@ export const HomePage = () => {
                 ) : (
                     data?.results.map((model) => {
                         return (
-                            <ModelViewport key={model.id} backgroundColor={model.background_color}>
+                            <ModelViewport key={model.id} username={model.users.username} backgroundColor={model.background_color}>
                                 <GLBModel path={model.glb_url} />
                             </ModelViewport>
                         );

@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { useState } from 'react';
 
 const { VITE_API_URL } = import.meta.env;
 
-export const useFetch = () => {
+export const useFetch = (loading = false) => {
     const [data, setData] = useState(null);
-    const [isLoading, setIsLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(loading);
     const [error, setError] = useState(null);
 
     const fetchData = async (query, options = {}) => {
@@ -13,7 +13,7 @@ export const useFetch = () => {
         try {
             const response = await fetch(VITE_API_URL + query, {
                 ...options,
-                credentials: "include"
+                credentials: 'include'
             });
             const result = await response.json();
             if (!response.ok) {
@@ -33,5 +33,5 @@ export const useFetch = () => {
         isLoading,
         error,
         fetchData
-    }
+    };
 }

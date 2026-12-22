@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { ErrorBoundary } from "./ErrorBoundary";
 import './ModelViewport.css'
 
-export const ModelViewport = ({ children, backgroundColor='#000000' }) => {
+export const ModelViewport = ({ children, username, backgroundColor='#000000' }) => {
     return (
         <div className='card'>
             <View className='card-viewport'>
@@ -18,7 +18,7 @@ export const ModelViewport = ({ children, backgroundColor='#000000' }) => {
                 </ErrorBoundary>
                 <OrbitControls makeDefault enableZoom={false} enablePan={false} />
             </View>
-            <p>Model</p>
+            <p>username</p>
         </div>
     );
 }

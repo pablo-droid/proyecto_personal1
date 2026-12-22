@@ -1,7 +1,25 @@
+DROP TABLE IF EXISTS users CASCADE;
+
+CREATE TABLE users (
+    id SERIAL PRIMARY KEY,
+    username TEXT UNIQUE NOT NULL,
+    email TEXT UNIQUE,
+    password_hash TEXT,
+    firebase_uid TEXT UNIQUE,
+    role TEXT NOT NULL DEFAULT 'user',
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+ALTER TABLE users ENABLE ROW LEVEL SECURITY;
+GRANT ALL ON TABLE users TO service_role;
+GRANT USAGE, SELECT ON SEQUENCE users_id_seq TO service_role;
+
 DROP TABLE IF EXISTS models CASCADE;
 
 CREATE TABLE models (
     id SERIAL PRIMARY KEY,
+    user_id INTEGER NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     glb_url TEXT NOT NULL,
     background_color TEXT DEFAULT '#000000',
     created_at TIMESTAMPTZ DEFAULT NOW()

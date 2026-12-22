@@ -1,5 +1,5 @@
 import crypto from 'crypto';
-import { supabase } from "../config/supabaseClient.js";
+import { supabase } from '../config/supabaseClient.js';
 
 export const getModels = async (req, res, next) => {
     try {
@@ -7,7 +7,7 @@ export const getModels = async (req, res, next) => {
 
         let query = supabase
             .from('models')
-            .select('*', { count: 'exact' })
+            .select('*, users(username)', { count: 'exact' })
             .order('created_at', { ascending: false });
         
         let page = 1;
@@ -25,9 +25,7 @@ export const getModels = async (req, res, next) => {
         const {data, error, count} = await query;
         
         if (error) {
-            const dbError = new Error(error.message);
-            dbError.status = 500;
-            throw dbError;
+            throw error;
         }
         
         res.status(200).json({ 
@@ -57,12 +55,10 @@ export const postModel = async (req, res, next) => {
         const fileName = `${crypto.randomUUID()}-${file.originalname}`;
         const {error: uploadError} = await supabase.storage
             .from('models')
-            .upload(fileName, file.buffer, {contentType: 'model/gltf-binary'});
+            .upload(fileName, file.buffer, { contentType: 'model/gltf-binary' });
 
         if (uploadError) {
-            const dbError = new Error(uploadError.message);
-            dbError.status = 500;
-            throw dbError;
+            throw uploadError;
         }
 
         const {data: urlData} = supabase.storage
@@ -70,6 +66,7 @@ export const postModel = async (req, res, next) => {
             .getPublicUrl(fileName);
         
         const newModel = {
+            user_id: req.user.uid,
             glb_url: urlData.publicUrl
         };
 
@@ -86,9 +83,7 @@ export const postModel = async (req, res, next) => {
         
         if (insertError) {
             await supabase.storage.from('models').remove([fileName]);
-            const dbError = new Error(insertError.message);
-            dbError.status = 500;
-            throw dbError;
+            throw insertError;
         }
 
         res.status(201).json({ ok: true, data });
