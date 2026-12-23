@@ -23,7 +23,7 @@ export const NavBar = () => {
                         <>
                             {user.role === 'user' && (
                                 <li>
-                                    <NavLink to='/upload'>Upload</NavLink>
+                                    <NavLink to='/profile'>Profile</NavLink>
                                 </li>
                             )}
                             <li>

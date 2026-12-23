@@ -1,10 +1,21 @@
 import './ModelCard.css';
 
-export const ModelCard = ({children, model}) => {
+export const ModelCard = ({children, model, onUserClick=null}) => {
+    const handleUserClick = () => {
+        if (onUserClick) {
+            onUserClick(model.users.username);
+        }
+    }
+
     return (
         <div className='model-card'>
             {children}
-            <p>@{model.users.username}</p>
+            {onUserClick ? (
+                <button onClick={handleUserClick}>@{model.users.username}</button>
+            ) : (
+                <p>@{model.users.username}</p>
+            )}
+            
         </div>
     );
 }

@@ -8,7 +8,7 @@ import { createUser, deleteUser, getCurrentUser, loginUser, logoutUser } from '.
 const router = Router();
 
 router.post('/new', [
-    body('username', 'Invalid user name.').trim().isLength({min: 3, max: 32}).matches(/^[a-zA-Z][a-zA-Z0-9]*$/),
+    body('username', 'Invalid user name.').trim().isLength({min: 3, max: 32}).matches(/^[a-zA-Z][a-zA-Z0-9_-]*$/),
     body('password', 'Password must be between 8 and 64 characters.').trim().isLength({min: 8, max: 64}),
     validateInputs
 ], createUser);

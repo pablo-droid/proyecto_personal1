@@ -5,7 +5,7 @@ import { PublicRoutes } from './PublicRoutes'
 import { PrivateRoutes } from './PrivateRoutes'
 import { LoginPage } from '../pages/public/LoginPage'
 import { RegisterPage } from '../pages/public/RegisterPage'
-import { UploadPage } from '../pages/private/UploadPage'
+import { ProfilePage } from '../pages/private/ProfilePage'
 
 export const AppRoutes = () => {
   return (
@@ -20,7 +20,7 @@ export const AppRoutes = () => {
           </Route>
 
           <Route element={<PrivateRoutes requiredRoles={['user']}/>}>
-            <Route path='/upload' element={<UploadPage/>}/>
+            <Route path='/profile' element={<ProfilePage/>}/>
           </Route>
         </Route>
       </Routes>

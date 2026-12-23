@@ -3,7 +3,7 @@ import { apiFetch } from '../../api/apiFetch';
 import { ModelViewport } from '../../components/ModelViewport';
 import { GLBModel } from '../../components/GLBModel';
 
-export const UploadPage = () => {
+export const ProfilePage = () => {
     const [error, setError] = useState(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [previewUrl, setPreviewUrl] = useState(null);
@@ -50,7 +50,7 @@ export const UploadPage = () => {
 
     return (
         <>
-            <h1>UPLOAD</h1>
+            <h1>PROFILE</h1>
 
             <form onSubmit={handleSubmit}>
                 <input type='file' name='file' accept='.glb,model/gltf-binary' required onChange={handleFile} />

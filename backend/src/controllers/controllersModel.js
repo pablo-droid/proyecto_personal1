@@ -3,12 +3,28 @@ import { supabase } from '../config/supabaseClient.js';
 
 export const getModels = async (req, res, next) => {
     try {
-        const fetchAll = req.query.all === 'true';
+        const { all, search } = req.query;
+
+        const searchWords = search ? search.trim().split(/\s+/).filter(Boolean) : [];
+        
+        const searchUsers = searchWords
+            .filter((word) => word.startsWith('@'))
+            .map((word) => word.slice(1))
+            .filter(Boolean);
+
+        const fetchAll = all === 'true';
 
         let query = supabase
             .from('models')
-            .select('*, users(username)', { count: 'exact' })
+            .select('*, users!inner(username)', { count: 'exact' })
             .order('created_at', { ascending: false });
+        
+        if (searchUsers.length > 0) {
+            const orFilter = searchUsers
+                .map((username) => `username.ilike.${username}`)
+                .join(',');
+            query = query.or(orFilter, { referencedTable: 'users' });
+        }
         
         let page = 1;
         let limit = undefined;

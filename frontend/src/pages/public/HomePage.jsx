@@ -10,14 +10,34 @@ const PAGINATION_NUM = 10;
 export const HomePage = () => {
     const {data, isLoading, error, fetchData} = useFetch();
     const [page, setPage] = useState(1);
+    const [query, setQuery] = useState('');
 
     useEffect(() => {
-        fetchData(`/models?page=${page}&limit=${PAGINATION_NUM}`);
-    }, [page]);
+        const trimmedQuery = query.trim();
+        const searchQuery = trimmedQuery ? `&search=${trimmedQuery}` : '';
+        fetchData(`/models?page=${page}&limit=${PAGINATION_NUM}${searchQuery}`);
+    }, [page, query]);
+
+    const handleSubmit = (event) => {
+        event.preventDefault();
+        setPage(1);
+        setQuery(event.target.query.value);
+    }
+
+    const handleUserClick = (username) => {
+        setPage(1);
+        setQuery(`@${username}`);
+    }
 
     return (
         <>
             <h1>HOME</h1>
+
+            <form onSubmit={handleSubmit}>
+                <input type='text' name='query' placeholder='Search @username' />
+                <input type='submit' value='Search' />
+            </form>
+
             <div className='flex-display flex-column'>
                 {isLoading ? (
                     <p>Now loading...</p>
@@ -26,7 +46,7 @@ export const HomePage = () => {
                 ) : (
                     data?.results.map((model) => {
                         return (
-                            <ModelCard key={model.id} model={model}>
+                            <ModelCard key={model.id} model={model} onUserClick={handleUserClick}>
                                 <ModelViewport backgroundColor={model.background_color}>
                                     <GLBModel path={model.glb_url} />
                                 </ModelViewport>
