@@ -1,28 +1,21 @@
 import { useState } from 'react';
+import { apiFetch } from '../api/apiFetch';
 
-const { VITE_API_URL } = import.meta.env;
-
-export const useFetch = (loading = false) => {
+export const useFetch = () => {
     const [data, setData] = useState(null);
-    const [isLoading, setIsLoading] = useState(loading);
+    const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState(null);
 
     const fetchData = async (query, options = {}) => {
         setIsLoading(true);
         setError(null);
         try {
-            const response = await fetch(VITE_API_URL + query, {
-                ...options,
-                credentials: 'include'
-            });
-            const result = await response.json();
-            if (!response.ok) {
-                throw result;
-            }
-            setData(result.data);
-            return result;
+            const response = await apiFetch(query, options);
+            setData(response.data);
+            return response;
         } catch (error) {
             setError(error);
+            return error;
         } finally {
             setIsLoading(false);
         }

@@ -4,7 +4,7 @@ export const GLBModel = ({path}) => {
     const gltf = useGLTF(path);
 
     return (
-        <Bounds fit clip observe margin={1.5}>
+        <Bounds fit clip observe margin={1.5} maxDuration={0}>
             <primitive object={gltf.scene} />
         </Bounds>
     );

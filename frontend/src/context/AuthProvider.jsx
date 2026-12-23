@@ -1,22 +1,22 @@
 import { useState, useEffect } from 'react';
 import { AuthContext } from './AuthContext';
-import { useFetch } from '../hooks/useFetch';
+import { apiFetch } from '../api/apiFetch';
 
 export const AuthProvider = ({ children }) => {
-    const { isLoading, error, fetchData } = useFetch(true);
     const [user, setUser] = useState(null);
+    const [isLoading, setisLoading] = useState(true);
 
     const isLogged = Boolean(user);
     
     useEffect(() => {
         const checkLogged = async () => {
             try {
-                const response = await fetchData('/auth/');
-                if (response.ok) {
-                    setUser(response.data);
-                }
+                const response = await apiFetch('/auth/');
+                setUser(response.data);
             } catch (error) {
                 setUser(null);
+            } finally {
+                setisLoading(false);
             }
         }
         checkLogged();
@@ -24,59 +24,59 @@ export const AuthProvider = ({ children }) => {
 
     const register = async (username, password) => {
         try {
-            const response = await fetchData('/auth/new', {
+            const response = await apiFetch('/auth/new', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
                 },
                 body: JSON.stringify({ username, password })
             });
-            if (response.ok) {
-                setUser(response.data);
-            }
+
+            setUser(response.data);
+
             return response;
         } catch (error) {
             setUser(null);
-            return error;
+            throw error;
         }
     }
 
     const login = async (username, password) => {
         try {
-            const response = await fetchData('/auth/login', {
+            const response = await apiFetch('/auth/login', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
                 },
                 body: JSON.stringify({ username, password })
             });
-            if (response.ok) {
-                setUser(response.data);
-            }
+            
+            setUser(response.data);
+
             return response;
         } catch (error) {
             setUser(null);
-            return error;
+            throw error;
         }
     }
 
     const logout = async () => {
         try {
-            const response = await fetchData('/auth/logout', {
+            const response = await apiFetch('/auth/logout', {
                 method: 'POST'
             });
-            if (response.ok) {
-                setUser(null);
-            }
+            
+            setUser(null);
+            
             return response;
         } catch (error) {
             setUser(null);
-            return error;
+            throw error;
         }
     }
 
     return (
-        <AuthContext.Provider value={{ isLoading, error, user, isLogged, register, login, logout }}>
+        <AuthContext.Provider value={{ user, isLoading, isLogged, register, login, logout }}>
             {children}
         </AuthContext.Provider>
     );

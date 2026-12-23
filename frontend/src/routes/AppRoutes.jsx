@@ -2,8 +2,10 @@ import { Route, Routes } from 'react-router'
 import { MainLayout } from '../layouts/MainLayout'
 import { HomePage } from '../pages/public/HomePage'
 import { PublicRoutes } from './PublicRoutes'
+import { PrivateRoutes } from './PrivateRoutes'
 import { LoginPage } from '../pages/public/LoginPage'
 import { RegisterPage } from '../pages/public/RegisterPage'
+import { UploadPage } from '../pages/private/UploadPage'
 
 export const AppRoutes = () => {
   return (
@@ -15,6 +17,10 @@ export const AppRoutes = () => {
           <Route element={<PublicRoutes/>}>
             <Route path='/login' element={<LoginPage/>}/>
             <Route path='/register' element={<RegisterPage/>}/>
+          </Route>
+
+          <Route element={<PrivateRoutes requiredRoles={['user']}/>}>
+            <Route path='/upload' element={<UploadPage/>}/>
           </Route>
         </Route>
       </Routes>
