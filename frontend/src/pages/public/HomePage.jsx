@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router';
 import { useFetch } from '../../hooks/useFetch';
 import { GLBModel } from '../../components/GLBModel';
 import { ModelViewport } from '../../components/ModelViewport';
@@ -8,7 +9,9 @@ import { Pagination } from '../../components/Pagination';
 export const HomePage = () => {
     const {data, isLoading, error, fetchData} = useFetch();
     const [page, setPage] = useState(1);
-    const [query, setQuery] = useState('');
+    const [searchParams, setSearchParams] = useSearchParams();
+
+    const query = searchParams.get('search') || '';
 
     const PAGINATION_NUM = 10;
 
@@ -21,12 +24,13 @@ export const HomePage = () => {
     const handleSubmit = (event) => {
         event.preventDefault();
         setPage(1);
-        setQuery(event.target.query.value);
+        const value = event.target.query.value.trim();
+        setSearchParams(value ? { search: value } : {});
     }
 
     const handleUserClick = (username) => {
         setPage(1);
-        setQuery(`@${username}`);
+        setSearchParams({ search: `@${username}` });
     }
 
     return (

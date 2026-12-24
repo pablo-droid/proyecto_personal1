@@ -3,7 +3,7 @@ import { apiFetch } from '../api/apiFetch';
 import { ModelViewport } from '../components/ModelViewport';
 import { GLBModel } from '../components/GLBModel';
 
-export const ModelForm = ({ onSubmit = null, model = null}) => {
+export const ModelForm = ({ onSubmit = null, model = null }) => {
     const isEditing = Boolean(model);
 
     const [error, setError] = useState(null);
@@ -27,27 +27,31 @@ export const ModelForm = ({ onSubmit = null, model = null}) => {
 
         try {
             if (isEditing) {
-                await apiFetch(`/models/${model.id}`, {
+                const response = await apiFetch(`/models/${model.id}`, {
                     method: 'PATCH',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ background_color: backgroundColor })
                 });
+
+                if (onSubmit) {
+                    onSubmit(response.data);
+                }
             } else {
                 const body = new FormData(event.target);
 
-                await apiFetch('/models', {
+                const response = await apiFetch('/models', {
                     method: 'POST',
                     body
                 });
+
+                if (onSubmit) {
+                    onSubmit(response.data);
+                }
             }
         } catch (error) {
             setError(error);
         } finally {
             setIsSubmitting(false);
-        }
-
-        if (onSubmit) {
-            onSubmit();
         }
     }
 

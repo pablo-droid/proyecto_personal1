@@ -6,13 +6,15 @@ import { ModelCard } from '../../components/ModelCard';
 import { ModelViewport } from '../../components/ModelViewport';
 import { GLBModel } from '../../components/GLBModel';
 import { Pagination } from '../../components/Pagination';
-
+import { ModelForm } from '../../components/ModelForm';
 
 export const MyUploadsPage = () => {
     const { user } = useAuth();
     const { data, isLoading, error, fetchData } = useFetch();
     const [page, setPage] = useState(1);
     const [models, setModels] = useState([]);
+    const [editError, setEditError] = useState(null);
+    const [editingModel, setEditingModel] = useState(null);
 
     const PAGINATION_NUM = 6;
 
@@ -26,7 +28,16 @@ export const MyUploadsPage = () => {
         }
     }, [data]);
 
+    const handleEditSubmit = (modelData) => {
+        setEditingModel(null);
+        if (modelData) {
+            setModels(models.map((model) => (model.id === modelData.id ? modelData : model)));
+        }
+    }
+
     const handleDelete = async (id) => {
+        setEditError(null);
+
         //@TODO: confirmation popup
         try {
             await apiFetch(`/models/${id}`, {
@@ -39,7 +50,7 @@ export const MyUploadsPage = () => {
                 setModels(models.filter((model) => model.id !== id));
             }
         } catch (error) {
-
+            setEditError(error);
         }
     }
 
@@ -47,23 +58,29 @@ export const MyUploadsPage = () => {
         <>
             <h1>MY UPLOADS</h1>
 
+            {editError && <p>{editError.message}</p>}
+
             <div className='flex-display flex-column'>
                 {isLoading ? (
                     <p>Now loading...</p>
                 ) : error ? (
                     <p>{error.message}</p>
                 ) : (
-                    models.map((model) => {
-                        return (
+                    models.map((model) => editingModel && model.id === editingModel.id ? (
+                        <ModelCard key={model.id}>
+                            <ModelForm key={editingModel.id} model={editingModel} onSubmit={handleEditSubmit}/>
+                            <button type='button' onClick={() => setEditingModel(null)}>Cancel</button>
+                        </ModelCard>
+                    ) : (
                             <ModelCard key={model.id}>
                                 <ModelViewport backgroundColor={model.background_color}>
                                     <GLBModel path={model.glb_url} />
                                 </ModelViewport>
-                                {/*<button type='button'>Edit</button>*/}
+                                <button type='button' onClick={() => setEditingModel(model)}>Edit</button>
                                 <button type='button' onClick={() => handleDelete(model.id)}>Delete</button>
                             </ModelCard>
-                        );
-                    })
+                        )
+                    )
                 )}
 
                 <Pagination page={page} totalPages={data?.totalPages} onPageChange={setPage} />
