@@ -22,11 +22,20 @@ export const NavBar = () => {
                     isLogged ? (
                         <>
                             {user.role === 'user' && (
-                                <li>
-                                    <NavLink to='/profile'>Profile</NavLink>
-                                </li>
+                                <>
+                                    <li>
+                                        <NavLink to='/profile'>Profile</NavLink>
+                                    </li>
+                                    <li>
+                                        <NavLink to='/upload'>Upload</NavLink>
+                                    </li>
+                                    <li>
+                                        <NavLink to='/my_uploads'>My Uploads</NavLink>
+                                    </li>
+                                </>
                             )}
                             <li>
+                                <span>Logged in as: @{user.username} </span>
                                 <button onClick={handleLogout}>Log out</button>
                             </li>
                         </>

@@ -1,9 +1,10 @@
 import crypto from 'crypto';
 import { supabase } from '../config/supabaseClient.js';
+import { removeStorageFiles } from '../helpers/storage.js';
 
 export const getModels = async (req, res, next) => {
     try {
-        const { all, search } = req.query;
+        const { all, search, user_id } = req.query;
 
         const searchWords = search ? search.trim().split(/\s+/).filter(Boolean) : [];
         
@@ -19,7 +20,9 @@ export const getModels = async (req, res, next) => {
             .select('*, users!inner(username)', { count: 'exact' })
             .order('created_at', { ascending: false });
         
-        if (searchUsers.length > 0) {
+        if (user_id) {
+            query = query.eq('user_id', user_id);
+        } else if (searchUsers.length > 0) {
             const orFilter = searchUsers
                 .map((username) => `username.ilike.${username}`)
                 .join(',');
@@ -103,6 +106,100 @@ export const postModel = async (req, res, next) => {
         }
 
         res.status(201).json({ ok: true, data });
+    } catch (error) {
+        next(error);
+    }
+}
+
+export const deleteModel = async (req, res, next) => {
+    try {
+        const { id } = req.params;
+        const { uid, role } = req.user;
+
+        const { data: modelData, error: modelError } = await supabase
+            .from('models')
+            .select('*')
+            .eq('id', id)
+            .maybeSingle();
+        
+        if (modelError) {
+            throw modelError;
+        }
+
+        if (!modelData) {
+            const findError = new Error(`Model with id ${id} not found.`);
+            findError.status = 404;
+            throw findError;
+        }
+
+        if (modelData.user_id !== uid && role !== 'admin') {
+            const authError = new Error(`You do not have authority to delete model ${id}.`);
+            authError.status = 403;
+            throw authError;
+        }
+
+        const { error: storageError } = await removeStorageFiles([modelData.glb_url], 'models');
+        if (storageError) {
+            throw storageError;
+        }
+        
+        const { data, error } = await supabase
+            .from('models')
+            .delete()
+            .eq('id', id)
+            .select()
+            .maybeSingle();
+        
+        if (error) {
+            throw error;
+        }
+
+        res.status(200).json({ ok: true, data });
+    } catch (error) {
+        next(error);
+    }
+}
+
+export const updateModel = async (req, res, next) => {
+    try {
+        const { id } = req.params;
+        const { uid, role } = req.user;
+        const { background_color } = req.body;
+
+        const { data: modelData, error: modelError } = await supabase
+            .from('models')
+            .select('user_id')
+            .eq('id', id)
+            .maybeSingle();
+        
+        if (modelError) {
+            throw modelError;
+        }
+
+        if (!modelData) {
+            const findError = new Error(`Model with id ${id} not found.`);
+            findError.status = 404;
+            throw findError;
+        }
+
+        if (modelData.user_id !== uid && role !== 'admin') {
+            const authError = new Error(`You do not have authority to update model ${id}.`);
+            authError.status = 403;
+            throw authError;
+        }
+
+        const { data, error } = await supabase
+            .from('models')
+            .update({background_color})
+            .eq('id', id)
+            .select('*, users!inner(username)')
+            .maybeSingle();
+        
+        if (error) {
+            throw error;
+        }
+
+        res.status(200).json({ ok: true, data });
     } catch (error) {
         next(error);
     }

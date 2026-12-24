@@ -1,4 +1,4 @@
-import { Route, Routes } from 'react-router'
+import { Navigate, Route, Routes } from 'react-router'
 import { MainLayout } from '../layouts/MainLayout'
 import { HomePage } from '../pages/public/HomePage'
 import { PublicRoutes } from './PublicRoutes'
@@ -6,6 +6,8 @@ import { PrivateRoutes } from './PrivateRoutes'
 import { LoginPage } from '../pages/public/LoginPage'
 import { RegisterPage } from '../pages/public/RegisterPage'
 import { ProfilePage } from '../pages/private/ProfilePage'
+import { UploadPage } from '../pages/private/UploadPage'
+import { MyUploadsPage } from '../pages/private/MyUploadsPage'
 
 export const AppRoutes = () => {
   return (
@@ -21,7 +23,11 @@ export const AppRoutes = () => {
 
           <Route element={<PrivateRoutes requiredRoles={['user']}/>}>
             <Route path='/profile' element={<ProfilePage/>}/>
+            <Route path='/upload' element={<UploadPage/>}/>
+            <Route path='/my_uploads' element={<MyUploadsPage/>}/>
           </Route>
+
+          <Route path='*' element={<Navigate replace to='/'/>}/>
         </Route>
       </Routes>
     </>

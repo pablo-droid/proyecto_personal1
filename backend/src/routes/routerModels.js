@@ -3,8 +3,8 @@ import { validateJWT } from '../middlewares/validateToken.js';
 import { validateRole } from '../middlewares/validateRole.js';
 import { validateInputs } from '../middlewares/validateInputs.js';
 import { upload } from '../middlewares/upload.js';
-import { body } from 'express-validator';
-import { getModels, postModel } from '../controllers/controllersModel.js';
+import { body, param } from 'express-validator';
+import { deleteModel, getModels, postModel, updateModel } from '../controllers/controllersModel.js';
 
 const router = Router();
 
@@ -17,5 +17,20 @@ router.post('/', [
     body('background_color', 'Invalid color (use #RRGGBB).').optional().trim().isHexColor(),
     validateInputs
 ], postModel);
+
+router.delete('/:id', [
+    validateJWT,
+    validateRole('user', 'admin'),
+    param('id', 'Invalid model id.').isInt({min: 1}),
+    validateInputs,
+], deleteModel);
+
+router.patch('/:id', [
+    validateJWT,
+    validateRole('user', 'admin'),
+    param('id', 'Invalid model id.').isInt({min: 1}),
+    body('background_color', 'Invalid color (use #RRGGBB).').trim().isHexColor(),
+    validateInputs
+], updateModel);
 
 export default router;

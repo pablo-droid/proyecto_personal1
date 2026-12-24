@@ -5,12 +5,12 @@ import { ModelViewport } from '../../components/ModelViewport';
 import { ModelCard } from '../../components/ModelCard';
 import { Pagination } from '../../components/Pagination';
 
-const PAGINATION_NUM = 10;
-
 export const HomePage = () => {
     const {data, isLoading, error, fetchData} = useFetch();
     const [page, setPage] = useState(1);
     const [query, setQuery] = useState('');
+
+    const PAGINATION_NUM = 10;
 
     useEffect(() => {
         const trimmedQuery = query.trim();
@@ -46,10 +46,11 @@ export const HomePage = () => {
                 ) : (
                     data?.results.map((model) => {
                         return (
-                            <ModelCard key={model.id} model={model} onUserClick={handleUserClick}>
+                            <ModelCard key={model.id}>
                                 <ModelViewport backgroundColor={model.background_color}>
                                     <GLBModel path={model.glb_url} />
                                 </ModelViewport>
+                                <button type='button' onClick={() => (handleUserClick(model.users.username))}>@{model.users.username}</button>
                             </ModelCard>
                         );
                     })
