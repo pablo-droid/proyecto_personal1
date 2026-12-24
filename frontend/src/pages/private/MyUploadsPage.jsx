@@ -9,6 +9,7 @@ import { Pagination } from '../../components/Pagination';
 import { ModelForm } from '../../components/ModelForm';
 import { useNavigate } from 'react-router';
 import { FormattedDate } from '../../components/FormattedDate';
+import { ConfirmPopup } from '../../components/ConfirmPopup';
 
 export const MyUploadsPage = () => {
     const { user } = useAuth();
@@ -17,6 +18,7 @@ export const MyUploadsPage = () => {
     const [models, setModels] = useState([]);
     const [editError, setEditError] = useState(null);
     const [editingModel, setEditingModel] = useState(null);
+    const [deletingId, setDeletingId] = useState(0);
 
     const navigate = useNavigate();
 
@@ -39,11 +41,12 @@ export const MyUploadsPage = () => {
         }
     }
 
-    const handleDelete = async (id) => {
+    const handleDelete = async () => {
+        const id = deletingId;
+        
+        setDeletingId(0);
         setEditError(null);
 
-        //@TODO: confirmation popup
-        
         try {
             await apiFetch(`/models/${id}`, {
                 method: 'DELETE'
@@ -92,7 +95,7 @@ export const MyUploadsPage = () => {
                                     ))}
                                 </div>
                                 <button type='button' onClick={() => setEditingModel(model)}>Edit</button>
-                                <button type='button' onClick={() => handleDelete(model.id)}>Delete</button>
+                                <button type='button' onClick={() => setDeletingId(model.id)}>Delete</button>
                             </ModelCard>
                         )
                     )
@@ -100,6 +103,8 @@ export const MyUploadsPage = () => {
 
                 <Pagination page={page} totalPages={data?.totalPages} onPageChange={setPage} />
             </div>
+
+            <ConfirmPopup isHidden={!Boolean(deletingId)} message='Are you sure you want to delete the model?' onCancel={() => setDeletingId(0)} onDelete={handleDelete} />
         </>
     );
 }

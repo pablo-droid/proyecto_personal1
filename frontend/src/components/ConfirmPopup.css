@@ -1,0 +1,10 @@
+.confirm-popup {
+    padding: 10px;
+    margin: auto;
+    height: fit-content;
+    border: none;
+}
+
+.confirm-popup::backdrop {
+    background-color: rgba(0.0, 0.0, 0.0, 0.9);
+}
