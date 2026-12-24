@@ -7,6 +7,8 @@ import { ModelViewport } from '../../components/ModelViewport';
 import { GLBModel } from '../../components/GLBModel';
 import { Pagination } from '../../components/Pagination';
 import { ModelForm } from '../../components/ModelForm';
+import { useNavigate } from 'react-router';
+import { FormattedDate } from '../../components/FormattedDate';
 
 export const MyUploadsPage = () => {
     const { user } = useAuth();
@@ -15,6 +17,8 @@ export const MyUploadsPage = () => {
     const [models, setModels] = useState([]);
     const [editError, setEditError] = useState(null);
     const [editingModel, setEditingModel] = useState(null);
+
+    const navigate = useNavigate();
 
     const PAGINATION_NUM = 6;
 
@@ -39,6 +43,7 @@ export const MyUploadsPage = () => {
         setEditError(null);
 
         //@TODO: confirmation popup
+        
         try {
             await apiFetch(`/models/${id}`, {
                 method: 'DELETE'
@@ -52,6 +57,10 @@ export const MyUploadsPage = () => {
         } catch (error) {
             setEditError(error);
         }
+    }
+
+    const handleTagClick = (tag) => {
+        navigate(`/?search=${tag}`);
     }
 
     return (
@@ -76,6 +85,12 @@ export const MyUploadsPage = () => {
                                 <ModelViewport backgroundColor={model.background_color}>
                                     <GLBModel path={model.glb_url} />
                                 </ModelViewport>
+                                <FormattedDate timestamp={model.created_at}/>
+                                <div>
+                                    {model.tags?.map((tag) => (
+                                        <button key={tag} type='button' onClick={() => handleTagClick(tag)}>#{tag}</button>
+                                    ))}
+                                </div>
                                 <button type='button' onClick={() => setEditingModel(model)}>Edit</button>
                                 <button type='button' onClick={() => handleDelete(model.id)}>Delete</button>
                             </ModelCard>

@@ -22,7 +22,8 @@ CREATE TABLE models (
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     glb_url TEXT NOT NULL,
     background_color TEXT DEFAULT '#000000',
-    created_at TIMESTAMPTZ DEFAULT NOW()
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    tags TEXT[] NOT NULL DEFAULT '{}'
 );
 
 ALTER TABLE models ENABLE ROW LEVEL SECURITY;

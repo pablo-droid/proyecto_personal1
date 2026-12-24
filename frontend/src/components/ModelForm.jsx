@@ -30,7 +30,7 @@ export const ModelForm = ({ onSubmit = null, model = null }) => {
                 const response = await apiFetch(`/models/${model.id}`, {
                     method: 'PATCH',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ background_color: backgroundColor })
+                    body: JSON.stringify({ background_color: backgroundColor, tags: event.target.tags.value })
                 });
 
                 if (onSubmit) {
@@ -73,6 +73,7 @@ export const ModelForm = ({ onSubmit = null, model = null }) => {
                     <input type='file' name='file' accept='.glb,model/gltf-binary' required onChange={handleFile} />
                 )}
                 <input type='color' name='background_color' defaultValue={backgroundColor} onChange={handleColor} />
+                <input type='text' name='tags' defaultValue={model?.tags?.join(' ') || ''} placeholder='Tags '/>
                 <input type='submit' value={isEditing ? 'Save' : 'Post'} disabled={isSubmitting} />
             </form>
             {error && <p>{error.message}</p>}

@@ -5,6 +5,7 @@ import { GLBModel } from '../../components/GLBModel';
 import { ModelViewport } from '../../components/ModelViewport';
 import { ModelCard } from '../../components/ModelCard';
 import { Pagination } from '../../components/Pagination';
+import { FormattedDate } from '../../components/FormattedDate';
 
 export const HomePage = () => {
     const {data, isLoading, error, fetchData} = useFetch();
@@ -33,6 +34,11 @@ export const HomePage = () => {
         setSearchParams({ search: `@${username}` });
     }
 
+    const handleTagClick = (tag) => {
+        setPage(1);
+        setSearchParams({ search: tag });
+    }
+
     return (
         <>
             <h1>HOME</h1>
@@ -55,6 +61,12 @@ export const HomePage = () => {
                                     <GLBModel path={model.glb_url} />
                                 </ModelViewport>
                                 <button type='button' onClick={() => (handleUserClick(model.users.username))}>@{model.users.username}</button>
+                                <FormattedDate timestamp={model.created_at}/>
+                                <div>
+                                    {model.tags?.map((tag) => (
+                                        <button key={tag} type='button' onClick={() => handleTagClick(tag)}>#{tag}</button>
+                                    ))}
+                                </div>
                             </ModelCard>
                         );
                     })

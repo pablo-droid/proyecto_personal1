@@ -15,6 +15,7 @@ router.post('/', [
     validateRole('user'),
     upload.single('file'),
     body('background_color', 'Invalid color (use #RRGGBB).').optional().trim().isHexColor(),
+    body('tags').optional().isString(),
     validateInputs
 ], postModel);
 
@@ -30,6 +31,7 @@ router.patch('/:id', [
     validateRole('user', 'admin'),
     param('id', 'Invalid model id.').isInt({min: 1}),
     body('background_color', 'Invalid color (use #RRGGBB).').trim().isHexColor(),
+    body('tags').optional().isString(),
     validateInputs
 ], updateModel);
 

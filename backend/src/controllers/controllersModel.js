@@ -2,6 +2,24 @@ import crypto from 'crypto';
 import { supabase } from '../config/supabaseClient.js';
 import { removeStorageFiles } from '../helpers/storage.js';
 
+const parseTags = (tags) => {
+    if (!tags) {
+        return [];
+    }
+
+    const tagArray = tags
+        .split(/[\s]+/)
+        .map((tag) => tag
+                        .trim()
+                        .replace(/^#/, '')
+                        .toLowerCase()
+                        .replace(/[^a-z0-9_-]/g, '')
+            )
+        .filter((tag) => /^[a-z]/.test(tag));
+    
+    return [...new Set(tagArray)];
+}
+
 export const getModels = async (req, res, next) => {
     try {
         const { all, search, user_id } = req.query;
@@ -11,6 +29,11 @@ export const getModels = async (req, res, next) => {
         const searchUsers = searchWords
             .filter((word) => word.startsWith('@'))
             .map((word) => word.slice(1))
+            .filter(Boolean);
+        
+        const searchTags = searchWords
+            .filter((word) => !word.startsWith('@'))
+            .map((word) => word.replace(/^#/, '').toLowerCase())
             .filter(Boolean);
 
         const fetchAll = all === 'true';
@@ -27,6 +50,10 @@ export const getModels = async (req, res, next) => {
                 .map((username) => `username.ilike.${username}`)
                 .join(',');
             query = query.or(orFilter, { referencedTable: 'users' });
+        }
+
+        if (searchTags.length > 0) {
+            query = query.contains('tags', searchTags);
         }
         
         let page = 1;
@@ -84,12 +111,14 @@ export const postModel = async (req, res, next) => {
             .from('models')
             .getPublicUrl(fileName);
         
+        const { background_color, tags } = req.body;
+        
         const newModel = {
             user_id: req.user.uid,
-            glb_url: urlData.publicUrl
+            glb_url: urlData.publicUrl,
+            tags: parseTags(tags)
         };
 
-        const {background_color} = req.body;
         if (background_color) {
             newModel.background_color = background_color;
         }
@@ -188,9 +217,11 @@ export const updateModel = async (req, res, next) => {
             throw authError;
         }
 
+        const tags = parseTags(req.body.tags);
+
         const { data, error } = await supabase
             .from('models')
-            .update({background_color})
+            .update({ background_color, tags })
             .eq('id', id)
             .select('*, users!inner(username)')
             .maybeSingle();
