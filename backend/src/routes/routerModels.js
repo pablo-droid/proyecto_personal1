@@ -4,7 +4,7 @@ import { validateRole } from '../middlewares/validateRole.js';
 import { validateInputs } from '../middlewares/validateInputs.js';
 import { upload } from '../middlewares/upload.js';
 import { body, param } from 'express-validator';
-import { deleteModel, getModels, postModel, updateModel } from '../controllers/controllersModel.js';
+import { deleteModel, getModels, postModel, updateModel } from '../controllers/controllersModels.js';
 
 const router = Router();
 

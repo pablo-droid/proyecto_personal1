@@ -4,8 +4,9 @@ import helmet from 'helmet'
 import cors from 'cors'
 import cookieParser from 'cookie-parser';
 import { corsOptions } from './config/corsConfig.js';
-import routerUser from './routes/routerUser.js'
+import routerUsers from './routes/routerUsers.js'
 import routerModels from './routes/routerModels.js'
+import routerFavorites from './routes/routerFavorites.js'
 import { errorHandler } from './middlewares/errorHandler.js';
 
 const app = express();
@@ -16,8 +17,9 @@ app.use(cors(corsOptions));
 app.use(express.json());
 app.use(cookieParser());
 
-app.use('/api/auth', routerUser);
+app.use('/api/auth', routerUsers);
 app.use('/api/models', routerModels);
+app.use('/api/favorites', routerFavorites);
 
 app.use(errorHandler);
 

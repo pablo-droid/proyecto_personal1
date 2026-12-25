@@ -3,7 +3,7 @@ import { body, param } from 'express-validator';
 import { validateInputs } from '../middlewares/validateInputs.js';
 import { validateRole } from '../middlewares/validateRole.js';
 import { validateJWT } from '../middlewares/validateToken.js';
-import { createUser, deleteUser, getCurrentUser, loginUser, logoutUser } from '../controllers/controllersUser.js';
+import { createUser, deleteUser, getCurrentUser, loginUser, logoutUser } from '../controllers/controllersUsers.js';
 
 const router = Router();
 

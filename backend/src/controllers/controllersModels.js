@@ -1,28 +1,12 @@
 import crypto from 'crypto';
 import { supabase } from '../config/supabaseClient.js';
 import { removeStorageFiles } from '../helpers/storage.js';
-
-const parseTags = (tags) => {
-    if (!tags) {
-        return [];
-    }
-
-    const tagArray = tags
-        .split(/[\s]+/)
-        .map((tag) => tag
-                        .trim()
-                        .replace(/^#/, '')
-                        .toLowerCase()
-                        .replace(/[^a-z0-9_-]/g, '')
-            )
-        .filter((tag) => /^[a-z]/.test(tag));
-    
-    return [...new Set(tagArray)];
-}
+import { parseTags } from '../helpers/tags.js';
+import { applyPagination, formatPagination } from '../helpers/pagination.js';
 
 export const getModels = async (req, res, next) => {
     try {
-        const { all, search, user_id } = req.query;
+        const { search, user_id } = req.query;
 
         const searchWords = search ? search.trim().split(/\s+/).filter(Boolean) : [];
         
@@ -36,11 +20,9 @@ export const getModels = async (req, res, next) => {
             .map((word) => word.replace(/^#/, '').toLowerCase())
             .filter(Boolean);
 
-        const fetchAll = all === 'true';
-
         let query = supabase
             .from('models')
-            .select('*, users!inner(username)', { count: 'exact' })
+            .select('*, users!user_id!inner(username)', { count: 'exact' })
             .order('created_at', { ascending: false });
         
         if (user_id) {
@@ -56,19 +38,8 @@ export const getModels = async (req, res, next) => {
             query = query.contains('tags', searchTags);
         }
         
-        let page = 1;
-        let limit = undefined;
-
-        if (!fetchAll) {
-            const MAX_LIMIT = 10;
-            page = Math.max(Number(req.query.page) || 1, 1);
-            limit = Math.max(Math.min(Number(req.query.limit) || MAX_LIMIT, MAX_LIMIT), 1);
-            const from = (page - 1) * limit;
-            const to = from + limit - 1;
-            query = query.range(from, to);
-        }
-
-        const {data, error, count} = await query;
+        const pagination = applyPagination(query, req.query);
+        const { data, error, count } = await pagination.query;
         
         if (error) {
             throw error;
@@ -76,13 +47,7 @@ export const getModels = async (req, res, next) => {
         
         res.status(200).json({ 
             ok: true,
-            data: {
-                results: data,
-                page,
-                limit: fetchAll ? count : limit,
-                total: count,
-                totalPages: fetchAll ? 1 : Math.ceil(count / limit)
-            }
+            data: formatPagination({ results: data, count, ...pagination})
         });
     } catch (error) {
         next(error);

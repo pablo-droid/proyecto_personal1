@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
+import { useAuth } from '../../hooks/useAuth';
 import { useFetch } from '../../hooks/useFetch';
+import { apiFetch } from '../../api/apiFetch';
 import { GLBModel } from '../../components/GLBModel';
 import { ModelViewport } from '../../components/ModelViewport';
 import { ModelCard } from '../../components/ModelCard';
@@ -8,8 +10,10 @@ import { Pagination } from '../../components/Pagination';
 import { FormattedDate } from '../../components/FormattedDate';
 
 export const HomePage = () => {
+    const { isLogged } = useAuth();
     const {data, isLoading, error, fetchData} = useFetch();
     const [page, setPage] = useState(1);
+    const [favorites, setFavorites] = useState([]);
     const [searchParams, setSearchParams] = useSearchParams();
 
     const query = searchParams.get('search') || '';
@@ -21,6 +25,23 @@ export const HomePage = () => {
         const searchQuery = trimmedQuery ? `&search=${trimmedQuery}` : '';
         fetchData(`/models?page=${page}&limit=${PAGINATION_NUM}${searchQuery}`);
     }, [page, query]);
+
+    useEffect(() => {
+        if (!isLogged) {
+            setFavorites([]);
+            return;
+        }
+
+        const loadFavorites = async () => {
+            try {
+                const response = await apiFetch('/favorites/ids');
+                setFavorites(response.data || []);
+            } catch (error) {
+                console.log(error);
+            }
+        }
+        loadFavorites();
+    }, [isLogged]);
 
     const handleSubmit = (event) => {
         event.preventDefault();
@@ -37,6 +58,22 @@ export const HomePage = () => {
     const handleTagClick = (tag) => {
         setPage(1);
         setSearchParams({ search: tag });
+    }
+
+    const handleFavoriteClick = async (id) => {
+        try {
+            const response = await apiFetch(`/favorites/${id}`, {
+                method: 'POST'
+            });
+            
+            if (response.data.favorited) {
+                setFavorites([id, ...favorites]);
+            } else {
+                setFavorites(favorites.filter((currentId) => currentId !== id));
+            }
+        } catch (error) {
+            console.log(error);
+        }
     }
 
     return (
@@ -62,6 +99,10 @@ export const HomePage = () => {
                                 </ModelViewport>
                                 <button type='button' onClick={() => (handleUserClick(model.users.username))}>@{model.users.username}</button>
                                 <FormattedDate timestamp={model.created_at}/>
+                                {isLogged && 
+                                    <button type="button" onClick={() => handleFavoriteClick(model.id)}>
+                                        {favorites.includes(model.id) ? '♥' : '♡'}
+                                    </button>}
                                 <div>
                                     {model.tags?.map((tag) => (
                                         <button key={tag} type='button' onClick={() => handleTagClick(tag)}>#{tag}</button>

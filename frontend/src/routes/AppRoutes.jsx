@@ -8,6 +8,7 @@ import { RegisterPage } from '../pages/public/RegisterPage'
 import { ProfilePage } from '../pages/private/ProfilePage'
 import { UploadPage } from '../pages/private/UploadPage'
 import { MyUploadsPage } from '../pages/private/MyUploadsPage'
+import { FavoritesPage } from '../pages/private/FavoritesPage'
 
 export const AppRoutes = () => {
   return (
@@ -25,6 +26,7 @@ export const AppRoutes = () => {
             <Route path='/profile' element={<ProfilePage/>}/>
             <Route path='/upload' element={<UploadPage/>}/>
             <Route path='/my_uploads' element={<MyUploadsPage/>}/>
+            <Route path='/favorites' element={<FavoritesPage/>}/>
           </Route>
 
           <Route path='*' element={<Navigate replace to='/'/>}/>

@@ -32,11 +32,14 @@ export const NavBar = () => {
                                     <li>
                                         <NavLink to='/my_uploads'>My Uploads</NavLink>
                                     </li>
+                                    <li>
+                                        <NavLink to='/favorites'>Favorites</NavLink>
+                                    </li>
                                 </>
                             )}
                             <li>
                                 <span>Logged in as: @{user.username} </span>
-                                <button onClick={handleLogout}>Log out</button>
+                                <button type='button' onClick={handleLogout}>Log out</button>
                             </li>
                         </>
                     ) : (
