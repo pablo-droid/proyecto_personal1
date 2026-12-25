@@ -15,7 +15,7 @@ router.post('/new', [
 
 router.delete('/:id', [
     validateJWT,
-    validateRole('admin'),
+    validateRole('user', 'admin'),
     param('id', 'Invalid user id.').isInt(),
     validateInputs
 ], deleteUser);

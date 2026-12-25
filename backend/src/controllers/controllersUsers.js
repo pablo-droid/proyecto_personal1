@@ -40,6 +40,13 @@ export const createUser = async (req, res, next) => {
 export const deleteUser = async (req, res, next) => {
     try {
         const { id } = req.params;
+        const { uid, role } = req.user;
+
+        if (Number(id) !== uid && role !== 'admin') {
+            const authError = new Error(`You do not have authority to delete user ${id}.`);
+            authError.status = 403;
+            throw authError;
+        }
         
         const { data: modelData, error: modelError } = await supabase
             .from('models')
