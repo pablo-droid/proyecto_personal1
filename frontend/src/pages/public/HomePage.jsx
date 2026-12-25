@@ -21,8 +21,7 @@ export const HomePage = () => {
     const PAGINATION_NUM = 10;
 
     useEffect(() => {
-        const trimmedQuery = query.trim();
-        const searchQuery = trimmedQuery ? `&search=${trimmedQuery}` : '';
+        const searchQuery = query.trim() ? `&search=${query.trim()}` : '';
         fetchData(`/models?page=${page}&limit=${PAGINATION_NUM}${searchQuery}`);
     }, [page, query]);
 

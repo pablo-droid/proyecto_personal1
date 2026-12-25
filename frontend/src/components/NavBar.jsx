@@ -37,6 +37,11 @@ export const NavBar = () => {
                                     </li>
                                 </>
                             )}
+                            {user.role === 'admin' && (
+                                <li>
+                                    <NavLink to='/admin'>Dashboard</NavLink>
+                                </li>
+                            )}
                             <li>
                                 <span>Logged in as: @{user.username} </span>
                                 <button type='button' onClick={handleLogout}>Log out</button>

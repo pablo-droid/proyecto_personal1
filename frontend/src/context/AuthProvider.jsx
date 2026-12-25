@@ -11,7 +11,7 @@ export const AuthProvider = ({ children }) => {
     useEffect(() => {
         const checkLogged = async () => {
             try {
-                const response = await apiFetch('/auth/');
+                const response = await apiFetch('/auth/self');
                 setUser(response.data);
             } catch (error) {
                 setUser(null);

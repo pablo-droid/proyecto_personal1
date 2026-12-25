@@ -3,7 +3,7 @@ import { body, param } from 'express-validator';
 import { validateInputs } from '../middlewares/validateInputs.js';
 import { validateRole } from '../middlewares/validateRole.js';
 import { validateJWT } from '../middlewares/validateToken.js';
-import { createUser, deleteUser, getCurrentUser, loginUser, logoutUser } from '../controllers/controllersUsers.js';
+import { createUser, deleteUser, getCurrentUser, getUsers, loginUser, logoutUser } from '../controllers/controllersUsers.js';
 
 const router = Router();
 
@@ -28,6 +28,11 @@ router.post('/login', [
 
 router.post('/logout', logoutUser);
 
-router.get('/', validateJWT, getCurrentUser);
+router.get('/self', validateJWT, getCurrentUser);
+
+router.get('/', [
+    validateJWT,
+    validateRole('admin')
+], getUsers);
 
 export default router;

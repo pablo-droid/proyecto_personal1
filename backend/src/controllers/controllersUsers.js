@@ -2,6 +2,7 @@ import bcrypt from 'bcryptjs';
 import { supabase } from '../config/supabaseClient.js';
 import { clearTokenCookie, makeJWT, sendTokenCookie } from '../helpers/tokens.js';
 import { removeStorageFiles } from '../helpers/storage.js';
+import { applyPagination, formatPagination } from '../helpers/pagination.js';
 
 const TOKEN_EXPIRATION_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -42,7 +43,8 @@ export const deleteUser = async (req, res, next) => {
         const { id } = req.params;
         const { uid, role } = req.user;
 
-        if (Number(id) !== uid && role !== 'admin') {
+        const isDeletingSelf = Number(id) === uid;
+        if (!isDeletingSelf && role !== 'admin') {
             const authError = new Error(`You do not have authority to delete user ${id}.`);
             authError.status = 403;
             throw authError;
@@ -79,6 +81,10 @@ export const deleteUser = async (req, res, next) => {
             throw findError;
         }
 
+        if (isDeletingSelf) {
+            clearTokenCookie(res);
+        }
+        
         res.status(200).json({ ok: true, data });
     } catch (error) {
         next(error);
@@ -155,6 +161,35 @@ export const getCurrentUser = async (req, res, next) => {
         }
 
         res.status(200).json({ ok: true, data });
+    } catch (error) {
+        next(error);
+    }
+}
+
+export const getUsers = async (req, res, next) => {
+    try {
+        const { search } = req.query;
+
+        let query = supabase
+            .from('users')
+            .select('id, username, role, created_at', { count: 'exact' })
+            .order('created_at', { ascending: false });
+        
+        if (search && search.trim()) {
+            query = query.ilike('username', `%${search.trim().replace(/^@/, '')}%`);
+        }
+
+        const pagination = applyPagination(query, req.query);
+        const { data, error, count } = await pagination.query;
+
+        if (error) {
+            throw error;
+        }
+
+        res.status(200).json({
+            ok: true,
+            data: formatPagination({ results: data, count, ...pagination})
+        });
     } catch (error) {
         next(error);
     }
