@@ -11,34 +11,28 @@ import { useNavigate } from 'react-router';
 import { FormattedDate } from '../../components/FormattedDate';
 import { ConfirmPopup } from '../../components/ConfirmPopup';
 import { FetchState } from '../../components/FetchState';
+import { TagContainer } from '../../components/TagContainer';
 
 export const MyUploadsPage = () => {
     const { user } = useAuth();
-    const { data, isLoading, error, fetchData } = useFetch();
+    const { data, isLoading, error, fetchData, refetch } = useFetch();
     const [page, setPage] = useState(1);
-    const [models, setModels] = useState([]);
     const [editError, setEditError] = useState(null);
     const [editingModel, setEditingModel] = useState(null);
     const [deletingId, setDeletingId] = useState(0);
 
     const navigate = useNavigate();
 
-    const PAGINATION_NUM = 6;
+    const PAGINATION_NUM = 5;
 
     useEffect(() => {
         fetchData(`/models?page=${page}&limit=${PAGINATION_NUM}&user_id=${user.id}`);
     }, [page]);
 
-    useEffect(() => {
-        if (data) {
-            setModels(data.results);
-        }
-    }, [data]);
-
     const handleEditSubmit = (modelData) => {
         setEditingModel(null);
         if (modelData) {
-            setModels(models.map((model) => (model.id === modelData.id ? modelData : model)));
+            refetch();
         }
     }
 
@@ -53,10 +47,10 @@ export const MyUploadsPage = () => {
                 method: 'DELETE'
             });
 
-            if (models.length === 1 && page > 1) {
+            if (data?.results.length === 1 && page > 1) {
                 setPage(page - 1);
             } else {
-                setModels(models.filter((model) => model.id !== id));
+                refetch();
             }
         } catch (error) {
             setEditError(error);
@@ -75,7 +69,7 @@ export const MyUploadsPage = () => {
 
             <div className='flex-display flex-column'>
                 <FetchState isLoading={isLoading} error={error}>
-                    {models.map((model) => editingModel && model.id === editingModel.id ? (
+                    {data?.results.map((model) => editingModel && model.id === editingModel.id ? (
                         <ModelCard key={model.id}>
                             <ModelForm key={editingModel.id} model={editingModel} onSubmit={handleEditSubmit} />
                             <button type='button' onClick={() => setEditingModel(null)}>Cancel</button>
@@ -86,7 +80,7 @@ export const MyUploadsPage = () => {
                                 <GLBModel path={model.glb_url} />
                             </ModelViewport>
                             <FormattedDate timestamp={model.created_at} />
-                            <TagContainer tags={model.tags} onClick={handleTagClick}/>
+                            <TagContainer tags={model.tags} onTagClick={handleTagClick}/>
                             <button type='button' onClick={() => setEditingModel(model)}>Edit</button>
                             <button type='button' onClick={() => setDeletingId(model.id)}>Delete</button>
                         </ModelCard>

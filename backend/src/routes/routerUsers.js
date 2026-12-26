@@ -1,4 +1,4 @@
-import Router from 'express'
+import Router from 'express';
 import { body, param } from 'express-validator';
 import { validateInputs } from '../middlewares/validateInputs.js';
 import { validateRole } from '../middlewares/validateRole.js';

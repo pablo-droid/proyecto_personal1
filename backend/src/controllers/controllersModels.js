@@ -188,7 +188,7 @@ export const updateModel = async (req, res, next) => {
             .from('models')
             .update({ background_color, tags })
             .eq('id', id)
-            .select('*, users!inner(username)')
+            .select('*, users!user_id!inner(username)')
             .maybeSingle();
         
         if (error) {

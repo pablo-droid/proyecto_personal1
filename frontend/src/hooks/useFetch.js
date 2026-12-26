@@ -1,12 +1,15 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { apiFetch } from '../api/apiFetch';
 
 export const useFetch = () => {
     const [data, setData] = useState(null);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState(null);
+    const requestRef = useRef(null);
 
     const fetchData = async (query, options = {}) => {
+        requestRef.current = { query, options };
+
         setIsLoading(true);
         setError(null);
         try {
@@ -21,10 +24,18 @@ export const useFetch = () => {
         }
     }
 
+    const refetch = () => {
+        if (requestRef.current) {
+            const { query, options } = requestRef.current;
+            return fetchData(query, options);
+        }
+    }
+
     return {
         data,
         isLoading,
         error,
-        fetchData
+        fetchData,
+        refetch
     };
 }

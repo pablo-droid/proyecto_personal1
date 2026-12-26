@@ -9,25 +9,18 @@ import { FetchState } from '../../components/FetchState';
 
 export const UsersPage = () => {
     const { user: currentUser } = useAuth();
-    const { data, isLoading, error, fetchData } = useFetch();
+    const { data, isLoading, error, fetchData, refetch } = useFetch();
     const [search, setSearch] = useState('');
-    const [users, setUsers] = useState([]);
     const [page, setPage] = useState(1);
     const [deletingUser, setDeletingUser] = useState(null);
     const [deletingError, setDeletingError] = useState(null);
 
-    const PAGINATION_NUM = 10;
+    const PAGINATION_NUM = 5;
 
     useEffect(() => {
         const searchQuery = search.trim() ? `&search=${search.trim()}` : '';
         fetchData(`/auth?page=${page}&limit=${PAGINATION_NUM}${searchQuery}`);
     }, [page, search]);
-
-    useEffect(() => {
-        if (data) {
-            setUsers(data.results);
-        }
-    }, [data]);
 
     const handleSubmit = (event) => {
         event.preventDefault();
@@ -49,10 +42,10 @@ export const UsersPage = () => {
                 method: 'DELETE'
             });
 
-            if (users.length === 1 && page > 1) {
+            if (data?.results.length === 1 && page > 1) {
                 setPage(page - 1);
             } else {
-                setUsers(users.filter((user) => user.id !== id));
+                refetch();
             }
         } catch (error) {
             setDeletingError(error);
@@ -72,7 +65,7 @@ export const UsersPage = () => {
 
             <div>
                 <FetchState isLoading={isLoading} error={error}>
-                    {users.map((user) => (
+                    {data?.results.map((user) => (
                         <div key={user.id}>
                             <span>@{user.username} [{user.role}] </span>
                             <FormattedDate timestamp={user.created_at} />

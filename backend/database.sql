@@ -18,7 +18,7 @@ DROP TABLE IF EXISTS models CASCADE;
 
 CREATE TABLE models (
     id SERIAL PRIMARY KEY,
-    user_id INTEGER NOT NULL,
+    user_id INT NOT NULL,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     glb_url TEXT NOT NULL,
     background_color TEXT DEFAULT '#000000',
@@ -43,3 +43,19 @@ CREATE TABLE favorites (
 
 ALTER TABLE favorites ENABLE ROW LEVEL SECURITY;
 GRANT ALL ON TABLE favorites TO service_role;
+
+DROP TABLE IF EXISTS comments CASCADE;
+
+CREATE TABLE comments (
+    id SERIAL PRIMARY KEY,
+    user_id INT NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    model_id INT NOT NULL,
+    FOREIGN KEY (model_id) REFERENCES models(id) ON DELETE CASCADE,
+    content TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+ALTER TABLE comments ENABLE ROW LEVEL SECURITY;
+GRANT ALL ON TABLE comments TO service_role;
+GRANT USAGE, SELECT ON SEQUENCE comments_id_seq TO service_role;

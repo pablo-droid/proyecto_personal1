@@ -11,20 +11,20 @@ import { FormattedDate } from '../../components/FormattedDate';
 import { FetchState } from '../../components/FetchState';
 import { TagContainer } from '../../components/TagContainer';
 import { ConfirmPopup } from '../../components/ConfirmPopup';
+import { CommentSection } from '../../components/CommentSection';
 
 export const HomePage = () => {
     const { user, isLogged } = useAuth();
-    const { data, isLoading, error, fetchData } = useFetch();
-    const [models, setModels] = useState([]);
+    const { data, isLoading, error, fetchData, refetch } = useFetch();
     const [page, setPage] = useState(1);
     const [favorites, setFavorites] = useState([]);
     const [searchParams, setSearchParams] = useSearchParams();
     const [deletingId, setDeletingId] = useState(0);
-    const [deletingError, setDeletingError] = useState(null);
+    const [editError, setEditError] = useState(null);
 
     const query = searchParams.get('search') || '';
 
-    const PAGINATION_NUM = 10;
+    const PAGINATION_NUM = 5;
 
     useEffect(() => {
         const searchQuery = query.trim() ? `&search=${query.trim()}` : '';
@@ -32,13 +32,9 @@ export const HomePage = () => {
     }, [page, query]);
 
     useEffect(() => {
-        if (data) {
-            setModels(data.results);
-        }
-    }, [data]);
+        setEditError(null);
 
-    useEffect(() => {
-        if (!isLogged) {
+        if (!isLogged || user?.role !== 'user') {
             setFavorites([]);
             return;
         }
@@ -48,7 +44,7 @@ export const HomePage = () => {
                 const response = await apiFetch('/favorites/ids');
                 setFavorites(response.data || []);
             } catch (error) {
-                console.log(error);
+                setEditError(error);
             }
         }
         loadFavorites();
@@ -91,20 +87,20 @@ export const HomePage = () => {
         const id = deletingId;
 
         setDeletingId(0);
-        setDeletingError(null);
+        setEditError(null);
 
         try {
             await apiFetch(`/models/${id}`, {
                 method: 'DELETE'
             });
 
-            if (models.length === 1 && page > 1) {
+            if (data?.results.length === 1 && page > 1) {
                 setPage(page - 1);
             } else {
-                setModels(models.filter((model) => model.id !== id));
+                refetch();
             }
         } catch (error) {
-            setDeletingError(error);
+            setEditError(error);
         }
     }
 
@@ -113,28 +109,29 @@ export const HomePage = () => {
             <h1>HOME</h1>
 
             <form onSubmit={handleSubmit}>
-                <input type='text' name='query' placeholder='Search @username' />
+                <input key={query} type='text' name='query' placeholder='Search @username' defaultValue={query} />
                 <input type='submit' value='Search' />
             </form>
 
-            {deletingError && <p>{deletingError.message}</p>}
+            {editError && <p>{editError.message}</p>}
 
             <div className='flex-display flex-column'>
                 <FetchState isLoading={isLoading} error={error}>
-                    {models.map((model) => (
+                    {data?.results.map((model) => (
                         <ModelCard key={model.id}>
                             <ModelViewport backgroundColor={model.background_color}>
                                 <GLBModel path={model.glb_url} />
                             </ModelViewport>
                             <button type='button' onClick={() => (handleUserClick(model.users.username))}>@{model.users.username}</button>
                             <FormattedDate timestamp={model.created_at} />
-                            {isLogged &&
+                            {isLogged && user.role === 'user' &&
                                 <button type="button" onClick={() => handleFavoriteClick(model.id)}>
                                     {favorites.includes(model.id) ? '♥' : '♡'}
                                 </button>
                             }
                             <TagContainer tags={model.tags} onTagClick={handleTagClick}/>
-                            {user && user.role === 'admin' &&
+                            <CommentSection modelId={model.id}/>
+                            {user?.role === 'admin' &&
                                 <button type='button' onClick={() => setDeletingId(model.id)}>Delete</button>
                             }
                         </ModelCard>

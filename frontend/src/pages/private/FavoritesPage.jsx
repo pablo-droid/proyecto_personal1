@@ -11,23 +11,16 @@ import { FetchState } from '../../components/FetchState';
 import { TagContainer } from '../../components/TagContainer';
 
 export const FavoritesPage = () => {
-    const { data, isLoading, error, fetchData } = useFetch();
+    const { data, isLoading, error, fetchData, refetch } = useFetch();
     const [page, setPage] = useState(1);
-    const [models, setModels] = useState([]);
 
     const navigate = useNavigate();
 
-    const PAGINATION_NUM = 10;
+    const PAGINATION_NUM = 5;
 
     useEffect(() => {
         fetchData(`/favorites?page=${page}&limit=${PAGINATION_NUM}`);
     }, [page]);
-
-    useEffect(() => {
-        if (data) {
-            setModels(data.results);
-        }
-    }, [data]);
 
     const handleFavoriteClick = async (id) => {
         try {
@@ -35,10 +28,10 @@ export const FavoritesPage = () => {
                 method: 'POST'
             });
 
-            if (models.length === 1 && page > 1) {
+            if (data?.results.length === 1 && page > 1) {
                 setPage(page - 1);
             } else {
-                setModels(models.filter((model) => model.id !== id));
+                refetch();
             }
         } catch (error) {
             console.log(error);
@@ -58,7 +51,7 @@ export const FavoritesPage = () => {
             <h1>FAVORITES</h1>
             <div className='flex-display flex-column'>
                 <FetchState isLoading={isLoading} error={error}>
-                    {models.map((model) => (
+                    {data?.results.map((model) => (
                         <ModelCard key={model.id}>
                             <ModelViewport backgroundColor={model.background_color}>
                                 <GLBModel path={model.glb_url} />
