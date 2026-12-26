@@ -1,9 +1,12 @@
+import { useState } from 'react';
 import { NavLink, useNavigate } from 'react-router';
 import { useAuth } from '../hooks/useAuth';
 import './NavBar.css'
 
 export const NavBar = () => {
     const { user, isLogged, isLoading, logout } = useAuth();
+    const [isHidden, setIsHidden] = useState(true);
+
     const navigate = useNavigate();
 
     const handleLogout = async () => {
@@ -12,8 +15,9 @@ export const NavBar = () => {
     };
 
     return (
-        <nav>
-            <ul>
+        <nav className={'navbar'}>
+            <button className='hambaga-menu' type='button' onClick={() => setIsHidden(!isHidden)}>☰</button>
+            <ul className={`navbar-links ${isHidden ? '' : 'open'}`}>
                 <li>
                     <NavLink to='/'>Home</NavLink>
                 </li>
