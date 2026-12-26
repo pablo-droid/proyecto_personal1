@@ -10,6 +10,7 @@ import { ModelForm } from '../../components/ModelForm';
 import { useNavigate } from 'react-router';
 import { FormattedDate } from '../../components/FormattedDate';
 import { ConfirmPopup } from '../../components/ConfirmPopup';
+import { FetchState } from '../../components/FetchState';
 
 export const MyUploadsPage = () => {
     const { user } = useAuth();
@@ -43,7 +44,7 @@ export const MyUploadsPage = () => {
 
     const handleDelete = async () => {
         const id = deletingId;
-        
+
         setDeletingId(0);
         setEditError(null);
 
@@ -73,33 +74,24 @@ export const MyUploadsPage = () => {
             {editError && <p>{editError.message}</p>}
 
             <div className='flex-display flex-column'>
-                {isLoading ? (
-                    <p>Now loading...</p>
-                ) : error ? (
-                    <p>{error.message}</p>
-                ) : (
-                    models.map((model) => editingModel && model.id === editingModel.id ? (
+                <FetchState isLoading={isLoading} error={error}>
+                    {models.map((model) => editingModel && model.id === editingModel.id ? (
                         <ModelCard key={model.id}>
-                            <ModelForm key={editingModel.id} model={editingModel} onSubmit={handleEditSubmit}/>
+                            <ModelForm key={editingModel.id} model={editingModel} onSubmit={handleEditSubmit} />
                             <button type='button' onClick={() => setEditingModel(null)}>Cancel</button>
                         </ModelCard>
                     ) : (
-                            <ModelCard key={model.id}>
-                                <ModelViewport backgroundColor={model.background_color}>
-                                    <GLBModel path={model.glb_url} />
-                                </ModelViewport>
-                                <FormattedDate timestamp={model.created_at}/>
-                                <div>
-                                    {model.tags?.map((tag) => (
-                                        <button key={tag} type='button' onClick={() => handleTagClick(tag)}>#{tag}</button>
-                                    ))}
-                                </div>
-                                <button type='button' onClick={() => setEditingModel(model)}>Edit</button>
-                                <button type='button' onClick={() => setDeletingId(model.id)}>Delete</button>
-                            </ModelCard>
-                        )
-                    )
-                )}
+                        <ModelCard key={model.id}>
+                            <ModelViewport backgroundColor={model.background_color}>
+                                <GLBModel path={model.glb_url} />
+                            </ModelViewport>
+                            <FormattedDate timestamp={model.created_at} />
+                            <TagContainer tags={model.tags} onClick={handleTagClick}/>
+                            <button type='button' onClick={() => setEditingModel(model)}>Edit</button>
+                            <button type='button' onClick={() => setDeletingId(model.id)}>Delete</button>
+                        </ModelCard>
+                    ))}
+                </FetchState>
 
                 <Pagination page={page} totalPages={data?.totalPages} onPageChange={setPage} />
             </div>

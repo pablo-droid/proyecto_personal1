@@ -8,13 +8,19 @@ import { ModelViewport } from '../../components/ModelViewport';
 import { ModelCard } from '../../components/ModelCard';
 import { Pagination } from '../../components/Pagination';
 import { FormattedDate } from '../../components/FormattedDate';
+import { FetchState } from '../../components/FetchState';
+import { TagContainer } from '../../components/TagContainer';
+import { ConfirmPopup } from '../../components/ConfirmPopup';
 
 export const HomePage = () => {
-    const { isLogged } = useAuth();
-    const {data, isLoading, error, fetchData} = useFetch();
+    const { user, isLogged } = useAuth();
+    const { data, isLoading, error, fetchData } = useFetch();
+    const [models, setModels] = useState([]);
     const [page, setPage] = useState(1);
     const [favorites, setFavorites] = useState([]);
     const [searchParams, setSearchParams] = useSearchParams();
+    const [deletingId, setDeletingId] = useState(0);
+    const [deletingError, setDeletingError] = useState(null);
 
     const query = searchParams.get('search') || '';
 
@@ -24,6 +30,12 @@ export const HomePage = () => {
         const searchQuery = query.trim() ? `&search=${query.trim()}` : '';
         fetchData(`/models?page=${page}&limit=${PAGINATION_NUM}${searchQuery}`);
     }, [page, query]);
+
+    useEffect(() => {
+        if (data) {
+            setModels(data.results);
+        }
+    }, [data]);
 
     useEffect(() => {
         if (!isLogged) {
@@ -64,7 +76,7 @@ export const HomePage = () => {
             const response = await apiFetch(`/favorites/${id}`, {
                 method: 'POST'
             });
-            
+
             if (response.data.favorited) {
                 setFavorites([id, ...favorites]);
             } else {
@@ -72,6 +84,27 @@ export const HomePage = () => {
             }
         } catch (error) {
             console.log(error);
+        }
+    }
+
+    const handleDeleteModel = async () => {
+        const id = deletingId;
+
+        setDeletingId(0);
+        setDeletingError(null);
+
+        try {
+            await apiFetch(`/models/${id}`, {
+                method: 'DELETE'
+            });
+
+            if (models.length === 1 && page > 1) {
+                setPage(page - 1);
+            } else {
+                setModels(models.filter((model) => model.id !== id));
+            }
+        } catch (error) {
+            setDeletingError(error);
         }
     }
 
@@ -84,36 +117,34 @@ export const HomePage = () => {
                 <input type='submit' value='Search' />
             </form>
 
-            <div className='flex-display flex-column'>
-                {isLoading ? (
-                    <p>Now loading...</p>
-                ) : error ? (
-                    <p>{error.message}</p>
-                ) : (
-                    data?.results.map((model) => {
-                        return (
-                            <ModelCard key={model.id}>
-                                <ModelViewport backgroundColor={model.background_color}>
-                                    <GLBModel path={model.glb_url} />
-                                </ModelViewport>
-                                <button type='button' onClick={() => (handleUserClick(model.users.username))}>@{model.users.username}</button>
-                                <FormattedDate timestamp={model.created_at}/>
-                                {isLogged && 
-                                    <button type="button" onClick={() => handleFavoriteClick(model.id)}>
-                                        {favorites.includes(model.id) ? '♥' : '♡'}
-                                    </button>}
-                                <div>
-                                    {model.tags?.map((tag) => (
-                                        <button key={tag} type='button' onClick={() => handleTagClick(tag)}>#{tag}</button>
-                                    ))}
-                                </div>
-                            </ModelCard>
-                        );
-                    })
-                )}
+            {deletingError && <p>{deletingError.message}</p>}
 
-                <Pagination page={page} totalPages={data?.totalPages} onPageChange={setPage}/>
+            <div className='flex-display flex-column'>
+                <FetchState isLoading={isLoading} error={error}>
+                    {models.map((model) => (
+                        <ModelCard key={model.id}>
+                            <ModelViewport backgroundColor={model.background_color}>
+                                <GLBModel path={model.glb_url} />
+                            </ModelViewport>
+                            <button type='button' onClick={() => (handleUserClick(model.users.username))}>@{model.users.username}</button>
+                            <FormattedDate timestamp={model.created_at} />
+                            {isLogged &&
+                                <button type="button" onClick={() => handleFavoriteClick(model.id)}>
+                                    {favorites.includes(model.id) ? '♥' : '♡'}
+                                </button>
+                            }
+                            <TagContainer tags={model.tags} onTagClick={handleTagClick}/>
+                            {user && user.role === 'admin' &&
+                                <button type='button' onClick={() => setDeletingId(model.id)}>Delete</button>
+                            }
+                        </ModelCard>
+                    ))}
+                </FetchState>
+
+                <Pagination page={page} totalPages={data?.totalPages} onPageChange={setPage} />
             </div>
+
+            <ConfirmPopup isHidden={!Boolean(deletingId)} message='Are you sure you want to delete the model?' onCancel={() => setDeletingId(0)} onDelete={handleDeleteModel} />
         </>
     );
 }

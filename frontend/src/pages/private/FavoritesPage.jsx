@@ -7,6 +7,8 @@ import { ModelViewport } from '../../components/ModelViewport';
 import { GLBModel } from '../../components/GLBModel';
 import { FormattedDate } from '../../components/FormattedDate';
 import { Pagination } from '../../components/Pagination';
+import { FetchState } from '../../components/FetchState';
+import { TagContainer } from '../../components/TagContainer';
 
 export const FavoritesPage = () => {
     const { data, isLoading, error, fetchData } = useFetch();
@@ -55,29 +57,19 @@ export const FavoritesPage = () => {
         <>
             <h1>FAVORITES</h1>
             <div className='flex-display flex-column'>
-                {isLoading ? (
-                    <p>Now loading...</p>
-                ) : error ? (
-                    <p>{error.message}</p>
-                ) : (
-                    models.map((model) => {
-                        return (
-                            <ModelCard key={model.id}>
-                                <ModelViewport backgroundColor={model.background_color}>
-                                    <GLBModel path={model.glb_url} />
-                                </ModelViewport>
-                                <button type='button' onClick={() => (handleUserClick(model.users.username))}>@{model.users.username}</button>
-                                <FormattedDate timestamp={model.created_at} />
-                                <button type="button" onClick={() => handleFavoriteClick(model.id)}>♥</button>
-                                <div>
-                                    {model.tags?.map((tag) => (
-                                        <button key={tag} type='button' onClick={() => handleTagClick(tag)}>#{tag}</button>
-                                    ))}
-                                </div>
-                            </ModelCard>
-                        );
-                    })
-                )}
+                <FetchState isLoading={isLoading} error={error}>
+                    {models.map((model) => (
+                        <ModelCard key={model.id}>
+                            <ModelViewport backgroundColor={model.background_color}>
+                                <GLBModel path={model.glb_url} />
+                            </ModelViewport>
+                            <button type='button' onClick={() => (handleUserClick(model.users.username))}>@{model.users.username}</button>
+                            <FormattedDate timestamp={model.created_at} />
+                            <button type="button" onClick={() => handleFavoriteClick(model.id)}>♥</button>
+                            <TagContainer tags={model.tags} onTagClick={handleTagClick}/>
+                        </ModelCard>
+                    ))}
+                </FetchState>
 
                 <Pagination page={page} totalPages={data?.totalPages} onPageChange={setPage} />
             </div>

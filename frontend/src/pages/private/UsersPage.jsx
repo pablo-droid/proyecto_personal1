@@ -5,6 +5,7 @@ import { Pagination } from '../../components/Pagination';
 import { FormattedDate } from '../../components/FormattedDate';
 import { useAuth } from '../../hooks/useAuth';
 import { ConfirmPopup } from '../../components/ConfirmPopup';
+import { FetchState } from '../../components/FetchState';
 
 export const UsersPage = () => {
     const { user: currentUser } = useAuth();
@@ -70,23 +71,17 @@ export const UsersPage = () => {
             </form>
 
             <div>
-                {isLoading ? (
-                    <p>Now loading...</p>
-                ) : error ? (
-                    <p>{error.message}</p>
-                ) : (
-                    users.map((user) => {
-                        return (
-                            <div key={user.id}>
-                                <span>@{user.username} [{user.role}] </span>
-                                <FormattedDate timestamp={user.created_at} />
-                                {currentUser.id !== user.id &&
-                                    <button type="button" onClick={() => setDeletingUser(user)}>Delete</button>
-                                }
-                            </div>
-                        );
-                    })
-                )}
+                <FetchState isLoading={isLoading} error={error}>
+                    {users.map((user) => (
+                        <div key={user.id}>
+                            <span>@{user.username} [{user.role}] </span>
+                            <FormattedDate timestamp={user.created_at} />
+                            {currentUser.id !== user.id &&
+                                <button type="button" onClick={() => setDeletingUser(user)}>Delete</button>
+                            }
+                        </div>
+                    ))}
+                </FetchState>
 
                 <Pagination page={page} totalPages={data?.totalPages} onPageChange={setPage} />
             </div>
