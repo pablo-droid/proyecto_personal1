@@ -10,7 +10,7 @@ export const Pagination = ({page=1, totalPages=1, onPageChange}) => {
     const hide = totalPages <= 1;
 
     return (
-        <>
+        <div className='flex-display flex-column'>
             {!hide && (
                 <div>
                     <button type='button' onClick={handlePrev} disabled={page <= 1}>Prev</button>
@@ -18,6 +18,6 @@ export const Pagination = ({page=1, totalPages=1, onPageChange}) => {
                     <button type='button' onClick={handleNext} disabled={page >= totalPages}>Next</button>
                 </div>
             )}
-        </>
+        </div>
     );
 }

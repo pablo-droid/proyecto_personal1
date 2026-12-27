@@ -109,20 +109,24 @@ export const HomePage = () => {
 
             {editError && <p>{editError.message}</p>}
 
-            <div className='flex-display flex-column'>
-                <FetchState isLoading={isLoading} error={error}>
+            <FetchState isLoading={isLoading} error={error}>
+                <div className='flex-display flex-column'>
                     {data?.results.map((model) => (
                         <ModelCard key={model.id}>
                             <ModelViewport backgroundColor={model.background_color}>
                                 <GLBModel path={model.glb_url} />
                             </ModelViewport>
-                            <UserLink username={model.users.username} onClick={() => setPage(1)}/>
-                            <FormattedDate timestamp={model.created_at} />
-                            {isLogged && user.role === 'user' &&
-                                <button type="button" onClick={() => handleFavoriteClick(model.id)}>
-                                    {favorites.includes(model.id) ? '♥' : '♡'}
-                                </button>
-                            }
+                            <div className='flex-display space-between'>
+                                <div>
+                                    <UserLink username={model.users.username} onClick={() => setPage(1)}/>
+                                    <FormattedDate timestamp={model.created_at} />
+                                </div>
+                                {isLogged && user.role === 'user' &&
+                                    <button type="button" onClick={() => handleFavoriteClick(model.id)}>
+                                        {favorites.includes(model.id) ? '♥' : '♡'}
+                                    </button>
+                                }
+                            </div>
                             <TagContainer tags={model.tags} onTagClick={handleTagClick}/>
                             <CommentSection modelId={model.id}/>
                             {user?.role === 'admin' &&
@@ -130,10 +134,9 @@ export const HomePage = () => {
                             }
                         </ModelCard>
                     ))}
-                </FetchState>
-
+                </div>
                 <Pagination page={page} totalPages={data?.totalPages} onPageChange={setPage} />
-            </div>
+            </FetchState>
 
             <ConfirmPopup isHidden={!Boolean(deletingId)} message='Are you sure you want to delete the model?' onCancel={() => setDeletingId(0)} onDelete={handleDeleteModel} />
         </>

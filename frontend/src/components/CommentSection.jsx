@@ -11,7 +11,6 @@ import { UserLink } from './UserLink';
 export const CommentSection = ({ modelId }) => {
     const { user, isLogged } = useAuth();
     const { data, isLoading, error, fetchData, refetch } = useFetch();
-    const [isHidden, setIsHidden] = useState(true);
     const [page, setPage] = useState(1);
     const [postError, setPostError] = useState(null);
     const [deletingId, setDeletingId] = useState(0);
@@ -19,10 +18,8 @@ export const CommentSection = ({ modelId }) => {
     const PAGINATION_NUM = 7;
 
     useEffect(() => {
-        if (!isHidden) {
-            fetchData(`/comments/${modelId}?page=${page}&limit=${PAGINATION_NUM}`);
-        }
-    }, [isHidden, modelId, page]);
+        fetchData(`/comments/${modelId}?page=${page}&limit=${PAGINATION_NUM}`);
+    }, [modelId, page]);
 
     const handleSubmitComment = async (event) => {
         event.preventDefault();
@@ -66,37 +63,30 @@ export const CommentSection = ({ modelId }) => {
 
     return (
         <div>
-            <button type='button' onClick={() => setIsHidden(!isHidden)}>{isHidden ? 'Comments' : 'Hide comments'}</button>
+            {postError && <p>{postError.message}</p>}
 
-            {!isHidden &&
-                <div>
-                    {postError && <p>{postError.message}</p>}
-
-                    {isLogged && user?.role === 'user' &&
-                        <form onSubmit={handleSubmitComment}>
-                            <input type='text' name='comment' maxLength={255} required placeholder='Write a comment...' />
-                            <button type='submit'>Post</button>
-                        </form>
-                    }
-
-                    <FetchState isLoading={isLoading} error={error}>
-                        {data?.results.map((comment) => (
-                            <div key={comment.id}>
-                                <UserLink username={comment.users.username}/>
-                                <FormattedDate timestamp={comment.created_at} />
-                                <p>{comment.content}</p>
-                                {user?.role === 'admin' &&
-                                    <button type='button' onClick={() => setDeletingId(comment.id)}>Delete</button>
-                                }
-                            </div>
-                        ))}
-                    </FetchState>
-
-                    <Pagination page={page} totalPages={data?.totalPages} onPageChange={setPage} />
-                
-                    <ConfirmPopup isHidden={!Boolean(deletingId)} message='Are you sure you want to delete the comment?' onCancel={() => setDeletingId(0)} onDelete={handleDelete} />
-                </div>
+            {isLogged && user?.role === 'user' &&
+                <form onSubmit={handleSubmitComment}>
+                    <input type='text' name='comment' maxLength={255} required placeholder='Write a comment...' />
+                    <button type='submit'>Post</button>
+                </form>
             }
+
+            <FetchState isLoading={isLoading && !data} error={error}>
+                {data?.results.map((comment) => (
+                    <div key={comment.id}>
+                        <UserLink username={comment.users.username}/>
+                        <FormattedDate timestamp={comment.created_at} />
+                        <p>{comment.content}</p>
+                        {user?.role === 'admin' &&
+                            <button type='button' onClick={() => setDeletingId(comment.id)}>Delete</button>
+                        }
+                    </div>
+                ))}
+                <Pagination page={page} totalPages={data?.totalPages} onPageChange={setPage} />
+            </FetchState>
+        
+            <ConfirmPopup isHidden={!Boolean(deletingId)} message='Are you sure you want to delete the comment?' onCancel={() => setDeletingId(0)} onDelete={handleDelete} />
         </div>
     );
 }

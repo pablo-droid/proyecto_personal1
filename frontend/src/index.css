@@ -93,6 +93,10 @@ footer {
     align-items: center;
 }
 
+.space-between {
+    justify-content: space-between;
+}
+
 .search-form {
     padding: 1rem;
     align-items: stretch;
@@ -100,4 +104,21 @@ footer {
 
 .search-form input {
     flex: 1;
+}
+
+.models-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    padding: 1rem;
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+    box-sizing: border-box;
+}
+
+@media (min-width: 768px) {
+    .models-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
 }
