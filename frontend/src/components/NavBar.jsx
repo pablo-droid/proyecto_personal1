@@ -15,15 +15,18 @@ export const NavBar = () => {
     };
 
     return (
-        <nav className={'navbar'}>
-            <button className='hambaga-menu' type='button' onClick={() => setIsHidden(!isHidden)}>☰</button>
-            <ul className={`navbar-links ${isHidden ? '' : 'open'}`}>
-                <li>
-                    <NavLink to='/'>Home</NavLink>
-                </li>
+        <header>
+            <nav className={'navbar'}>
+                <div className='navbar-menu'>
+                    <NavLink className='logo' to='/'>256chan</NavLink>
+                    <button className='hambaga-menu' type='button' onClick={() => setIsHidden(!isHidden)}>☰</button>
+                </div>
+                <ul className={`navbar-links ${isHidden ? '' : 'open'}`}>
+                    <li>
+                        <NavLink to='/'>Home</NavLink>
+                    </li>
 
-                {!isLoading && (
-                    isLogged ? (
+                    {!isLoading && isLogged ? (
                         <>
                             {user.role === 'user' && (
                                 <>
@@ -46,10 +49,6 @@ export const NavBar = () => {
                                     <NavLink to='/admin'>Dashboard</NavLink>
                                 </li>
                             )}
-                            <li>
-                                <span>Logged in as: @{user.username} </span>
-                                <button type='button' onClick={handleLogout}>Log out</button>
-                            </li>
                         </>
                     ) : (
                         <>
@@ -60,9 +59,15 @@ export const NavBar = () => {
                                 <NavLink to='/register'>Register</NavLink>
                             </li>
                         </>
-                    )
-                )}
-            </ul>
-        </nav>
+                    )}
+                </ul>
+            </nav>
+            {!isLoading && isLogged &&
+                <div className='status-bar'>
+                    <span>Logged in as: @{user.username}</span>
+                    <button type='button' onClick={handleLogout}>Log out</button>
+                </div>
+            }
+        </header>
     );
 };

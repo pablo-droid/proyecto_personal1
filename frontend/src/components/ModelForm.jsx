@@ -74,7 +74,7 @@ export const ModelForm = ({ onSubmit = null, model = null }) => {
                 )}
                 <input type='color' name='background_color' defaultValue={backgroundColor} onChange={handleColor} />
                 <input type='text' name='tags' defaultValue={model?.tags?.join(' ') || ''} placeholder='Tags '/>
-                <input type='submit' value={isEditing ? 'Save' : 'Post'} disabled={isSubmitting} />
+                <button type='submit' disabled={isSubmitting}>{isEditing ? 'Save' : 'Post'}</button>
             </form>
             {error && <p>{error.message}</p>}
 

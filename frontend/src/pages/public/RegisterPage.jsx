@@ -26,11 +26,10 @@ export const RegisterPage = () => {
 
     return (
         <>
-            <h1>REGISTER</h1>
             <form onSubmit={handleSubmit}>
                 <input type='text' name='username' required placeholder='user name' />
                 <input type='password' name='password' required placeholder='password' />
-                <input type='submit' value='Register' disabled={isSubmitting}/>
+                <button type='submit' disabled={isSubmitting}>Register</button>
             </form>
             {error && <p>{error.message}</p>}
         </>

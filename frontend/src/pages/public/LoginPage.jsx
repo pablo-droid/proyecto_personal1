@@ -26,11 +26,10 @@ export const LoginPage = () => {
 
     return (
         <>
-            <h1>LOGIN</h1>
             <form onSubmit={handleSubmit}>
                 <input type='text' name='username' required placeholder='user name' />
                 <input type='password' name='password' required placeholder='password' />
-                <input type='submit' value='Log in' disabled={isSubmitting}/>
+                <button type='submit' disabled={isSubmitting}>Log in</button>
             </form>
             {error && <p>{error.message}</p>}
         </>

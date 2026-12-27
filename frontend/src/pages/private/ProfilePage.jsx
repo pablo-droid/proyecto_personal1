@@ -26,7 +26,7 @@ export const ProfilePage = () => {
 
     return (
         <>
-            <h1>@{user.username}</h1>
+            <h2>@{user.username}</h2>
             <span>Joined: </span>
             <FormattedDate timestamp={user.created_at}/>
             <button type='button' onClick={() => setDeleting(true)}>Delete account</button>

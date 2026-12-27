@@ -106,11 +106,9 @@ export const HomePage = () => {
 
     return (
         <>
-            <h1>HOME</h1>
-
-            <form onSubmit={handleSubmit}>
-                <input key={query} type='text' name='query' placeholder='Search @username' defaultValue={query} />
-                <input type='submit' value='Search' />
+            <form className='flex-display search-form' onSubmit={handleSubmit}>
+                <input key={query} type='search' name='query' placeholder='Search @username' defaultValue={query} />
+                <button type='submit'>Search</button>
             </form>
 
             {editError && <p>{editError.message}</p>}

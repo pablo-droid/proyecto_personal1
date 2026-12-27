@@ -54,13 +54,11 @@ export const UsersPage = () => {
 
     return (
         <>
-            <h2>USERS</h2>
-
             {deletingError && <p>{deletingError.message}</p>}
 
             <form onSubmit={handleSubmit}>
                 <input type='text' name='query' placeholder='Search @username' />
-                <input type='submit' value='Search' />
+                <button type='submit'>Search</button>
             </form>
 
             <div>

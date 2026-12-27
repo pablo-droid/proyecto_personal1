@@ -48,7 +48,6 @@ export const FavoritesPage = () => {
 
     return (
         <>
-            <h1>FAVORITES</h1>
             <div className='flex-display flex-column'>
                 <FetchState isLoading={isLoading} error={error}>
                     {data?.results.map((model) => (

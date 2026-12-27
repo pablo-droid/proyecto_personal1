@@ -1,7 +1,13 @@
 :root {
-    --bg: #282328;
+    --background: #282328;
     --surface: #545C7E;
+    --status: #1B1B1B;
     --text: #deddd1;
+    --button: #545C7E;
+    --button-hover: #2e3245;
+    --input: white;
+    --input-border: #2e3245;
+    --input-hover: rgb(255, 128, 0);
 }
 
 * {
@@ -11,9 +17,68 @@
 }
 
 body {
-    background-color: var(--bg);
+    background-color: var(--background);
     color: var(--text);
     font-family: 'IBM Plex Mono', monospace;
+}
+
+main {
+    flex: 1;
+    padding: 10px;
+}
+
+button {
+    background-color: var(--button);
+    color: var(--text);
+    border: 0;
+    border-radius: 0;
+    font-family: inherit;
+    cursor: pointer;
+    padding: 0.5rem;
+}
+
+button:hover {
+    background-color: var(--button-hover);
+}
+
+button:active {
+    background-color: var(--text);
+    color: var(--button);
+}
+
+button:disabled {
+    visibility: hidden;
+}
+
+input[type="search"],
+input[type="text"],
+input[type="email"],
+input[type="password"] {
+    background-color: var(--input);
+    border: 0;
+    border-radius: 0;
+    font-family: inherit;
+    border: 1px solid var(--input-border);
+    padding: 0.5rem;
+}
+
+input[type="search"]:focus,
+input[type="text"]:focus,
+input[type="email"]:focus,
+input[type="password"]:focus {
+    outline: none;
+    border-color: var(--input-hover);
+}
+
+footer {
+    background-color: var(--surface);
+    padding: 1rem;
+}
+
+#root {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
 }
 
 .flex-display {
@@ -24,4 +89,13 @@ body {
 .flex-column {
     flex-direction: column;
     align-items: center;
+}
+
+.search-form {
+    padding: 1rem;
+    align-items: stretch;
+}
+
+.search-form input {
+    flex: 1;
 }

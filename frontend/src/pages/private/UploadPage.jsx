@@ -10,7 +10,6 @@ export const UploadPage = () => {
 
     return (
         <>
-            <h1>UPLOAD</h1>
             <ModelForm onSubmit={handleSubmit}/>
         </>
     );

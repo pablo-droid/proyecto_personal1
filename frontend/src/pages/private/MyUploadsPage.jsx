@@ -63,8 +63,6 @@ export const MyUploadsPage = () => {
 
     return (
         <>
-            <h1>MY UPLOADS</h1>
-
             {editError && <p>{editError.message}</p>}
 
             <div className='flex-display flex-column'>

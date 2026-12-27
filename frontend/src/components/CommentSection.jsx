@@ -74,7 +74,7 @@ export const CommentSection = ({ modelId }) => {
                     {isLogged && user?.role === 'user' &&
                         <form onSubmit={handleSubmitComment}>
                             <input type='text' name='comment' maxLength={255} required placeholder='Write a comment...' />
-                            <input type='submit' value='Post' />
+                            <button type='submit'>Post</button>
                         </form>
                     }
 
