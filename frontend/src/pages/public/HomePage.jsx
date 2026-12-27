@@ -12,6 +12,7 @@ import { FetchState } from '../../components/FetchState';
 import { TagContainer } from '../../components/TagContainer';
 import { ConfirmPopup } from '../../components/ConfirmPopup';
 import { CommentSection } from '../../components/CommentSection';
+import { UserLink } from '../../components/UserLink';
 
 export const HomePage = () => {
     const { user, isLogged } = useAuth();
@@ -55,11 +56,6 @@ export const HomePage = () => {
         setPage(1);
         const value = event.target.query.value.trim();
         setSearchParams(value ? { search: value } : {});
-    }
-
-    const handleUserClick = (username) => {
-        setPage(1);
-        setSearchParams({ search: `@${username}` });
     }
 
     const handleTagClick = (tag) => {
@@ -120,7 +116,7 @@ export const HomePage = () => {
                             <ModelViewport backgroundColor={model.background_color}>
                                 <GLBModel path={model.glb_url} />
                             </ModelViewport>
-                            <button type='button' onClick={() => (handleUserClick(model.users.username))}>@{model.users.username}</button>
+                            <UserLink username={model.users.username} onClick={() => setPage(1)}/>
                             <FormattedDate timestamp={model.created_at} />
                             {isLogged && user.role === 'user' &&
                                 <button type="button" onClick={() => handleFavoriteClick(model.id)}>

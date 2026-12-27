@@ -1,0 +1,11 @@
+.tag-container {
+    gap: 10px;
+}
+
+.tag-link {
+    color: var(--link);
+}
+
+.tag-link:hover {
+    color: var(--link-hover);
+}

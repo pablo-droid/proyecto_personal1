@@ -7,7 +7,9 @@
     --button-hover: #2e3245;
     --input: white;
     --input-border: #2e3245;
-    --input-hover: rgb(255, 128, 0);
+    --input-hover: rgb(255, 179, 0);
+    --link: #0080ff;
+    --link-hover: rgb(255, 179, 0);
 }
 
 * {

@@ -1,0 +1,7 @@
+.username-link {
+    color: var(--link);
+}
+
+.username-link:hover {
+    color: var(--link-hover);
+}

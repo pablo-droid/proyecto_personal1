@@ -6,6 +6,7 @@ import { FormattedDate } from './FormattedDate';
 import { Pagination } from './Pagination';
 import { apiFetch } from '../api/apiFetch';
 import { ConfirmPopup } from './ConfirmPopup';
+import { UserLink } from './UserLink';
 
 export const CommentSection = ({ modelId }) => {
     const { user, isLogged } = useAuth();
@@ -81,9 +82,9 @@ export const CommentSection = ({ modelId }) => {
                     <FetchState isLoading={isLoading} error={error}>
                         {data?.results.map((comment) => (
                             <div key={comment.id}>
-                                <span>@{comment.users.username}</span>
+                                <UserLink username={comment.users.username}/>
                                 <FormattedDate timestamp={comment.created_at} />
-                                <span>: {comment.content}</span>
+                                <p>{comment.content}</p>
                                 {user?.role === 'admin' &&
                                     <button type='button' onClick={() => setDeletingId(comment.id)}>Delete</button>
                                 }

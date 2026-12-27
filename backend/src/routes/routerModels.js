@@ -4,6 +4,7 @@ import { validateRole } from '../middlewares/validateRole.js';
 import { validateInputs } from '../middlewares/validateInputs.js';
 import { upload } from '../middlewares/upload.js';
 import { body, param } from 'express-validator';
+import { validateTags } from '../helpers/tags.js';
 import { deleteModel, getModels, postModel, updateModel } from '../controllers/controllersModels.js';
 
 const router = Router();
@@ -15,7 +16,7 @@ router.post('/', [
     validateRole('user'),
     upload.single('file'),
     body('background_color', 'Invalid color (use #RRGGBB).').optional().trim().isHexColor(),
-    body('tags').optional().isString(),
+    body('tags', 'You can add up to 32 tags, with a maximum of 16 characters each.').optional().isString().custom(validateTags),
     validateInputs
 ], postModel);
 
@@ -31,7 +32,7 @@ router.patch('/:id', [
     validateRole('user', 'admin'),
     param('id', 'Invalid model id.').isInt({min: 1}),
     body('background_color', 'Invalid color (use #RRGGBB).').trim().isHexColor(),
-    body('tags').optional().isString(),
+    body('tags', 'You can add up to 32 tags, with a maximum of 16 characters each.').optional().isString().custom(validateTags),
     validateInputs
 ], updateModel);
 

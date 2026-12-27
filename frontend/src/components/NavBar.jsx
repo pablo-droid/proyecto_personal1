@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { NavLink, useNavigate } from 'react-router';
 import { useAuth } from '../hooks/useAuth';
+import { UserLink } from './UserLink';
 import './NavBar.css'
 
 export const NavBar = () => {
@@ -64,7 +65,7 @@ export const NavBar = () => {
             </nav>
             {!isLoading && isLogged &&
                 <div className='status-bar'>
-                    <span>Logged in as: @{user.username}</span>
+                    <span>Logged in as: {<UserLink username={user.username}/>}</span>
                     <button type='button' onClick={handleLogout}>Log out</button>
                 </div>
             }

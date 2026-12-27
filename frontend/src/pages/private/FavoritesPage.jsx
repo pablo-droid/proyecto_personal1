@@ -9,6 +9,7 @@ import { FormattedDate } from '../../components/FormattedDate';
 import { Pagination } from '../../components/Pagination';
 import { FetchState } from '../../components/FetchState';
 import { TagContainer } from '../../components/TagContainer';
+import { UserLink } from '../../components/UserLink';
 
 export const FavoritesPage = () => {
     const { data, isLoading, error, fetchData, refetch } = useFetch();
@@ -38,10 +39,6 @@ export const FavoritesPage = () => {
         }
     }
 
-    const handleUserClick = (username) => {
-        navigate(`/?search=@${username}`);
-    }
-
     const handleTagClick = (tag) => {
         navigate(`/?search=${tag}`);
     }
@@ -55,7 +52,7 @@ export const FavoritesPage = () => {
                             <ModelViewport backgroundColor={model.background_color}>
                                 <GLBModel path={model.glb_url} />
                             </ModelViewport>
-                            <button type='button' onClick={() => (handleUserClick(model.users.username))}>@{model.users.username}</button>
+                            <UserLink username={model.users.username}/>
                             <FormattedDate timestamp={model.created_at} />
                             <button type="button" onClick={() => handleFavoriteClick(model.id)}>♥</button>
                             <TagContainer tags={model.tags} onTagClick={handleTagClick}/>

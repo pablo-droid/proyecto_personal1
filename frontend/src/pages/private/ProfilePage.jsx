@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { apiFetch } from '../../api/apiFetch';
 import { FormattedDate } from '../../components/FormattedDate';
 import { ConfirmPopup } from '../../components/ConfirmPopup';
+import { UserLink } from '../../components/UserLink';
 
 export const ProfilePage = () => {
     const { user, logout } = useAuth();
@@ -26,8 +27,8 @@ export const ProfilePage = () => {
 
     return (
         <>
-            <h2>@{user.username}</h2>
-            <span>Joined: </span>
+            <UserLink username={user.username}/>
+            <span>Joined:</span>
             <FormattedDate timestamp={user.created_at}/>
             <button type='button' onClick={() => setDeleting(true)}>Delete account</button>
             {error && <p>{error.message}</p>}
